@@ -137,6 +137,71 @@ header p {
     margin-right: 0.5rem;
 }
 
+.run-all-section {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    border: 1px solid #e2e8f0;
+    text-align: center;
+}
+
+.run-all-btn {
+    width: 100%;
+    max-width: 400px;
+    padding: 1rem 2rem;
+    background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+    color: white;
+    border: none;
+    border-radius: 15px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-bottom: 1rem;
+}
+
+.run-all-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(72, 187, 120, 0.4);
+}
+
+.run-all-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+    background: #a0aec0;
+}
+
+.run-all-btn i {
+    margin-right: 0.5rem;
+}
+
+.run-all-progress {
+    font-size: 0.95rem;
+    color: #4a5568;
+    min-height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.run-all-progress.running {
+    color: #2b6cb0;
+    font-weight: 500;
+}
+
+.run-all-progress.completed {
+    color: #22543d;
+    font-weight: 500;
+}
+
+.run-all-progress.error {
+    color: #742a2a;
+    font-weight: 500;
+}
+
 .test-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));

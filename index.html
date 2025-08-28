@@ -38,6 +38,13 @@
         <div class="tests-section">
             <h2><i class="fas fa-flask"></i> Тесты совместимости</h2>
             
+            <div class="run-all-section">
+                <button onclick="runAllTests()" class="run-all-btn" id="runAllBtn">
+                    <i class="fas fa-rocket"></i> Запустить все тесты автоматически
+                </button>
+                <div id="run-all-progress" class="run-all-progress"></div>
+            </div>
+            
             <div class="test-grid">
                 <div class="test-card">
                     <h3><i class="fas fa-link"></i> Тест соединения</h3>
@@ -86,6 +93,9 @@
                     <p>Тест создания векторных представлений</p>
                     <div class="test-input">
                         <textarea id="embeddingText" placeholder="Текст для создания embedding...">Это тестовый текст для создания векторного представления.</textarea>
+                    </div>
+                    <div style="font-size: 0.8rem; color: #e53e3e; margin-bottom: 1rem;">
+                        ⚠️ Автоматически выберет embedding модель. Chat модели не поддерживаются.
                     </div>
                     <button onclick="testEmbeddings()" class="test-btn">
                         <i class="fas fa-play"></i> Запустить тест

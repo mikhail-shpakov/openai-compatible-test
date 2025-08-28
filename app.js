@@ -8,6 +8,9 @@ let testResults = {
     streaming: null
 };
 
+// Переменная для отслеживания выполнения всех тестов
+let isRunningAllTests = false;
+
 // Инициализация приложения
 document.addEventListener('DOMContentLoaded', function() {
     // Переключение видимости API ключа
@@ -236,8 +239,19 @@ async function testEmbeddings() {
             throw new Error('Текст не может быть пустым');
         }
         
+        // Автоматически выбираем правильную модель для embeddings
+        let embeddingModel = 'text-embedding-ada-002'; // fallback
+        
+        if (config.model.includes('embedding')) {
+            embeddingModel = config.model;
+        } else if (config.model.includes('3-large')) {
+            embeddingModel = 'text-embedding-3-large';
+        } else if (config.model.includes('3-small')) {
+            embeddingModel = 'text-embedding-3-small';
+        }
+        
         const requestBody = {
-            model: config.model.includes('embedding') ? config.model : 'text-embedding-ada-002',
+            model: embeddingModel,
             input: text
         };
         
@@ -257,7 +271,7 @@ async function testEmbeddings() {
             testResults.embedding = true;
             const embedding = data.data[0].embedding;
             const preview = embedding.slice(0, 5).map(x => x.toFixed(4)).join(', ');
-            showResult('embedding-result', `✅ Embedding создан!\n\nТекст: ${text}\n\nРазмерность: ${embedding.length}\nПревью: [${preview}...]\n\nТокенов использовано: ${data.usage?.total_tokens || 'неизвестно'}`);
+            showResult('embedding-result', `✅ Embedding создан!\n\nМодель: ${embeddingModel}\nТекст: ${text}\n\nРазмерность: ${embedding.length}\nПревью: [${preview}...]\n\nТокенов использовано: ${data.usage?.total_tokens || 'неизвестно'}`);
         } else {
             throw new Error('Неверный формат ответа: отсутствует embedding');
         }
@@ -440,4 +454,140 @@ function updateSummary() {
     }
     
     summaryElement.innerHTML = html;
+}
+
+// Запуск всех тестов автоматически
+async function runAllTests() {
+    if (isRunningAllTests) return;
+    
+    isRunningAllTests = true;
+    const runAllBtn = document.getElementById('runAllBtn');
+    const progressElement = document.getElementById('run-all-progress');
+    
+    // Блокируем кнопку и показываем прогресс
+    runAllBtn.disabled = true;
+    runAllBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Выполняется...';
+    
+    // Сбрасываем все результаты
+    testResults = {
+        connection: null,
+        models: null,
+        chatCompletion: null,
+        completion: null,
+        embedding: null,
+        streaming: null
+    };
+    updateSummary();
+    
+    try {
+        // Шаг 1: Тест соединения
+        updateRunAllProgress('🔗 Проверка соединения...', progressElement);
+        await delay(500);
+        await testConnection();
+        
+        if (!testResults.connection) {
+            throw new Error('Не удалось установить соединение с API');
+        }
+        
+        // Шаг 2: Получение списка моделей и установка первой
+        updateRunAllProgress('📋 Получение списка моделей...', progressElement);
+        await delay(500);
+        const firstModel = await getAndSetFirstModel();
+        
+        if (!testResults.models) {
+            throw new Error('Не удалось получить список моделей');
+        }
+        
+        updateRunAllProgress(`🎯 Установлена модель: ${firstModel}`, progressElement);
+        await delay(1000);
+        
+        // Шаг 3: Chat Completions
+        updateRunAllProgress('💬 Тестирование Chat Completions...', progressElement);
+        await delay(500);
+        await testChatCompletion();
+        
+        // Шаг 4: Text Completions
+        updateRunAllProgress('📝 Тестирование Text Completions...', progressElement);
+        await delay(500);
+        await testCompletion();
+        
+        // Шаг 5: Embeddings
+        updateRunAllProgress('🔢 Тестирование Embeddings...', progressElement);
+        await delay(500);
+        await testEmbeddings();
+        
+        // Шаг 6: Streaming Chat
+        updateRunAllProgress('🌊 Тестирование Streaming Chat...', progressElement);
+        await delay(500);
+        await testStreamingChat();
+        
+        // Завершение
+        const passedTests = Object.values(testResults).filter(result => result === true).length;
+        const totalTests = Object.values(testResults).filter(result => result !== null).length;
+        const successRate = Math.round((passedTests / totalTests) * 100);
+        
+        updateRunAllProgress(`✅ Все тесты завершены! Успешно: ${passedTests}/${totalTests} (${successRate}%)`, progressElement, 'completed');
+        
+    } catch (error) {
+        updateRunAllProgress(`❌ Ошибка при выполнении тестов: ${error.message}`, progressElement, 'error');
+    } finally {
+        // Разблокируем кнопку
+        isRunningAllTests = false;
+        runAllBtn.disabled = false;
+        runAllBtn.innerHTML = '<i class="fas fa-rocket"></i> Запустить все тесты автоматически';
+        
+        // Через 5 секунд очищаем прогресс
+        setTimeout(() => {
+            if (!isRunningAllTests) {
+                progressElement.textContent = '';
+                progressElement.className = 'run-all-progress';
+            }
+        }, 5000);
+    }
+}
+
+// Получение списка моделей и установка первой
+async function getAndSetFirstModel() {
+    try {
+        const response = await makeApiRequest('/models');
+        
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(`HTTP ${response.status}: ${errorText}`);
+        }
+        
+        const data = await response.json();
+        
+        if (data.data && Array.isArray(data.data) && data.data.length > 0) {
+            // Получаем первую модель из списка
+            const firstModel = data.data[0].id || data.data[0].name || data.data[0];
+            
+            // Устанавливаем её в поле ввода
+            document.getElementById('model').value = firstModel;
+            
+            // Записываем результат как успешный
+            testResults.models = true;
+            const modelsList = data.data.map(model => model.id || model.name || model).join('\n');
+            showResult('models-result', `✅ Получено моделей: ${data.data.length}\n\nУстановлена модель: ${firstModel}\n\nДоступные модели:\n${modelsList}`);
+            
+            return firstModel;
+        } else {
+            throw new Error('Список моделей пуст или имеет неверный формат');
+        }
+    } catch (error) {
+        testResults.models = false;
+        showResult('models-result', `❌ Ошибка получения моделей:\n${error.message}`, true);
+        throw error;
+    }
+}
+
+// Обновление прогресса выполнения всех тестов
+function updateRunAllProgress(message, element, className = 'running') {
+    element.textContent = message;
+    element.className = `run-all-progress ${className}`;
+}
+
+// Вспомогательная функция задержки
+function delay(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
 }
