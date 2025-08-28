@@ -1,0 +1,16 @@
+{
+  "name": "openai-compatible-test",
+  "version": "1.0.0",
+  "description": "Приложение для тестирования совместимости с OpenAI API",
+  "main": "index.html",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "serve": "npx http-server -p 8080 -c-1 --cors"
+  },
+  "keywords": ["openai", "api", "compatibility", "test"],
+  "author": "OpenAI Compatible Tester",
+  "license": "MIT",
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenAI API Compatibility Tester</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-robot"></i> OpenAI API Compatibility Tester</h1>
+            <p>Проверьте совместимость вашего API с стандартом OpenAI</p>
+        </header>
+
+        <div class="config-section">
+            <h2><i class="fas fa-cog"></i> Настройки подключения</h2>
+            <div class="config-form">
+                <div class="form-group">
+                    <label for="apiUrl">API URL:</label>
+                    <input type="text" id="apiUrl" placeholder="https://api.openai.com/v1" value="https://api.openai.com/v1">
+                </div>
+                <div class="form-group">
+                    <label for="apiKey">API Key:</label>
+                    <input type="password" id="apiKey" placeholder="sk-...">
+                    <button type="button" id="toggleKey" class="toggle-btn">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+                <div class="form-group">
+                    <label for="model">Модель:</label>
+                    <input type="text" id="model" placeholder="gpt-3.5-turbo" value="gpt-3.5-turbo">
+                </div>
+            </div>
+        </div>
+
+        <div class="tests-section">
+            <h2><i class="fas fa-flask"></i> Тесты совместимости</h2>
+            
+            <div class="test-grid">
+                <div class="test-card">
+                    <h3><i class="fas fa-link"></i> Тест соединения</h3>
+                    <p>Проверка базового подключения к API</p>
+                    <button onclick="testConnection()" class="test-btn">
+                        <i class="fas fa-play"></i> Запустить тест
+                    </button>
+                    <div id="connection-result" class="result"></div>
+                </div>
+
+                <div class="test-card">
+                    <h3><i class="fas fa-list"></i> Список моделей</h3>
+                    <p>Получение списка доступных моделей</p>
+                    <button onclick="testModels()" class="test-btn">
+                        <i class="fas fa-play"></i> Запустить тест
+                    </button>
+                    <div id="models-result" class="result"></div>
+                </div>
+
+                <div class="test-card">
+                    <h3><i class="fas fa-comments"></i> Chat Completions</h3>
+                    <p>Тест генерации ответов в формате чата</p>
+                    <div class="test-input">
+                        <textarea id="chatMessage" placeholder="Напишите сообщение для тестирования...">Привет! Как дела?</textarea>
+                    </div>
+                    <button onclick="testChatCompletion()" class="test-btn">
+                        <i class="fas fa-play"></i> Запустить тест
+                    </button>
+                    <div id="chat-result" class="result"></div>
+                </div>
+
+                <div class="test-card">
+                    <h3><i class="fas fa-file-text"></i> Text Completions</h3>
+                    <p>Тест генерации текста (legacy)</p>
+                    <div class="test-input">
+                        <textarea id="completionPrompt" placeholder="Введите промпт для completion...">Однажды в далекой галактике</textarea>
+                    </div>
+                    <button onclick="testCompletion()" class="test-btn">
+                        <i class="fas fa-play"></i> Запустить тест
+                    </button>
+                    <div id="completion-result" class="result"></div>
+                </div>
+
+                <div class="test-card">
+                    <h3><i class="fas fa-vector-square"></i> Embeddings</h3>
+                    <p>Тест создания векторных представлений</p>
+                    <div class="test-input">
+                        <textarea id="embeddingText" placeholder="Текст для создания embedding...">Это тестовый текст для создания векторного представления.</textarea>
+                    </div>
+                    <button onclick="testEmbeddings()" class="test-btn">
+                        <i class="fas fa-play"></i> Запустить тест
+                    </button>
+                    <div id="embedding-result" class="result"></div>
+                </div>
+
+                <div class="test-card">
+                    <h3><i class="fas fa-stream"></i> Streaming Chat</h3>
+                    <p>Тест потоковой генерации ответов</p>
+                    <div class="test-input">
+                        <textarea id="streamMessage" placeholder="Сообщение для потокового ответа...">Расскажи интересную историю</textarea>
+                    </div>
+                    <button onclick="testStreamingChat()" class="test-btn">
+                        <i class="fas fa-play"></i> Запустить тест
+                    </button>
+                    <div id="stream-result" class="result"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="summary-section">
+            <h2><i class="fas fa-chart-bar"></i> Сводка результатов</h2>
+            <div id="summary" class="summary"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
